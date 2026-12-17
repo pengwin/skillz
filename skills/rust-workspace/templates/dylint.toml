@@ -16,3 +16,5 @@ min_doc_words = 3
 
 [rust_testing]
 # Tests use #[rstest] and #[fixture]; see AGENTS.md.
+# Macros whose tests are accepted; add "proptest" when property tests are written with proptest!.
+# test_macros = ["rstest"]

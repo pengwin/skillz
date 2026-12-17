@@ -6,12 +6,14 @@ exclude = ["docs"]
 # Layout and test-style lints, built by `just lint-arch` with the nightly pinned in that repository.
 [workspace.metadata.dylint]
 libraries = [
-    { git = "https://github.com/pengwin/rust_dylints", tag = "v0.0.1", pattern = ["lints/rust_layout", "lints/rust_testing"] },
+    { git = "https://github.com/pengwin/rust_dylints", tag = "v0.0.2", pattern = ["lints/rust_layout", "lints/rust_testing"] },
 ]
 
 [workspace.lints.rust]
 missing_docs = "warn"
 unsafe_code = "forbid"
+# `dylint_lib` is set by Dylint: lets one item carry `#[cfg_attr(dylint_lib = "...", allow(...))]`.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(dylint_lib, values(any()))"] }
 
 rust_2018_idioms = { level = "deny", priority = -1 } # set priority to not interfere with unsafe_code
 rust_2024_compatibility = { level = "deny", priority = -1 }

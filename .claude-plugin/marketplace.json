@@ -9,7 +9,7 @@
       "name": "skillz",
       "source": "./",
       "description": "Skills that start Rust and Bevy workspaces with strict Clippy lints, Justfile, nextest and enforced architecture rules (Dylint).",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "license": "MIT",
       "keywords": [
         "rust",
