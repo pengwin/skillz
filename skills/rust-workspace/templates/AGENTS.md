@@ -28,22 +28,28 @@ Before editing code:
 - Keep main.rs, lib.rs and mod.rs limited to declarations, module wiring and
   intended re-exports. Allow minimum entry-point delegation in main.rs.
 - Put business logic in separate implementation files.
-- Keep implementation details private. Use plain `pub` or private: `pub(crate)`,
-  `pub(super)` and `pub(in ...)` are rejected by `layout_restricted_visibility`.
+- Keep implementation details private. Items are plain `pub` or private, and `mod.rs` re-exports
+  decide what leaves a module. `pub(crate)`, `pub(super)` and `pub(in ...)` are for what
+  re-exports cannot narrow: fields and inherent methods of a `pub` type, and re-exports
+  themselves (`pub(crate) use`). Anywhere else `layout_restricted_visibility` rejects them.
 - Layout is enforced by the Dylint library `rust_layout` (`just lint-arch`): the crate root
   `src/` holds only `lib.rs`/`main.rs` and module directories (a module is `foo/mod.rs`, never a
   lone `src/foo.rs`; `layout_flat_crate_root`); `lib.rs`, `mod.rs` and `main.rs` only declare
-  modules and re-export (`layout_root_file_logic`); every `mod.rs` and `lib.rs` starts with a `//!`
+  modules and re-export (`layout_root_file_logic`; a one-statement `main`, also under
+  `#[tokio::main]`, and `#[proc_macro*]` entry points are accepted); every `mod.rs` and `lib.rs` starts with a `//!`
   comment of at least three words saying what the module owns (`layout_missing_module_doc`); a file
-  has at most 500 lines (`layout_oversized_file`; generated files are skipped through
+  has at most 500 lines, test files included (`layout_oversized_file`; generated files are skipped through
   `ignored_paths`); names in `forbidden_file_names` of `dylint.toml` are not allowed. Thresholds
   and lists live in `dylint.toml`; never silence a `layout_*` lint with a crate-wide allow, fix the
   structure (a narrow `#[cfg_attr(dylint_lib = "rust_layout", allow(layout_...))]` on one item is
   the exception to explain).
 - Tests use rstest (`rust_testing`): `#[rstest]`, never a plain `#[test]` (`testing_plain_test`);
-  shared setup is a `#[fixture]` taken as an argument, not a helper function or a `let` that builds
-  test data in the body (`testing_helper_fn`, `testing_inline_arrange`); variants of one test are
-  `#[case]` arguments. Put tests in `*_tests.rs` beside the code.
+  an async test puts `#[rstest]` above its runtime attribute such as `#[tokio::test]`, and another
+  test macro (`proptest`) is accepted only when listed in `test_macros` of `dylint.toml`;
+  shared setup is a `#[fixture]` taken as an argument, not a helper function (free or associated)
+  or a `let` that builds test data in the body (`testing_helper_fn`, `testing_inline_arrange`; an
+  empty `Vec::new()` that collects results is fine); variants of one test are `#[case]` arguments.
+  Put tests in `*_tests.rs` beside the code.
 - Add tests for application behavior. The starter's `app/run_tests.rs` contains a bootstrap
   smoke test; extend or replace it as the application grows.
 

@@ -67,7 +67,8 @@ remembered APIs, and mention which example materially shaped the code.
   intended re-exports. Allow minimum entry-point delegation in main.rs.
 - Put business logic in separate implementation files.
 - Keep implementation details private. Exposure is decided by lib.rs and mod.rs
-  re-exports; pub(crate), pub(super) and pub(in ...) are not used.
+  re-exports; pub(crate), pub(super) and pub(in ...) are only for fields and inherent
+  methods of a pub type and for re-exports themselves (`pub(crate) use`).
 - Write tests with rstest: `#[rstest]` (never plain `#[test]`), shared setup in `#[fixture]`s, variants as `#[case]`.
 - Add tests for application behavior. The starter's `#[cfg(test)] mod tests`
   contains a bootstrap smoke test; extend or replace it as the application grows.

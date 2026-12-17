@@ -140,10 +140,12 @@ writes a lot blocks many others. Read freely, write little.
 
 ## 6. Visibility
 
-- Use plain `pub` or private. What a crate exposes is decided by `lib.rs`
+- Items are plain `pub` or private. What a crate exposes is decided by `lib.rs`
   re-exports, and what a module exposes by its `mod.rs` re-exports.
-- `layout_restricted_visibility`: `pub(crate)`, `pub(super)` and `pub(in ...)`
-  are rejected. They hide an unclear boundary; fix the module structure instead.
+- `layout_restricted_visibility`: `pub(crate)`, `pub(super)` and `pub(in ...)` on an item
+  are rejected. They hide an unclear boundary; fix the module structure instead. They are
+  allowed where re-exports cannot narrow exposure: on fields and inherent methods of a `pub`
+  type, and on re-exports themselves (`pub(crate) use`).
 
 ## 7. Registration
 
@@ -155,8 +157,9 @@ writes a lot blocks many others. Read freely, write little.
 ## 8. Files
 
 - `layout_root_file_logic`: `lib.rs`, `mod.rs` and `main.rs` hold module
-  declarations and re-exports only (a one-statement `fn main` may delegate).
-- `layout_oversized_file`: source files stay below `max_file_lines` (300).
+  declarations and re-exports only (a one-statement `fn main` may delegate, also under an
+  attribute macro such as `#[tokio::main]`). The same holds for `*_tests.rs` crate roots.
+- `layout_oversized_file`: source files, test files included, stay below `max_file_lines` (300).
 - `layout_flat_crate_root`: `src/` holds only `lib.rs` (or `main.rs`), `plugin.rs` in a feature
   crate, and module directories. A module is `foo/mod.rs` (declarations only) with its
   implementation files beside it, never a lone `src/foo.rs`.
@@ -174,11 +177,15 @@ writes a lot blocks many others. Read freely, write little.
 
 ## 10. Tests
 
-- `testing_plain_test`: tests are `#[rstest]`, never plain `#[test]`.
+- `testing_plain_test`: tests are `#[rstest]`, never plain `#[test]` and never a runtime test
+  macro alone; put `#[rstest]` above `#[tokio::test]`. Other test macros are accepted only when
+  listed in `test_macros`.
 - `testing_helper_fn`: test code (`#[cfg(test)]` modules, `*_tests.rs`, `test_support.rs`,
-  `tests/`) has no plain helper functions. Shared setup is a `#[fixture]` taken as an argument.
+  `tests/`) has no plain helper functions, free or associated. Shared setup is a `#[fixture]`
+  taken as an argument.
 - `testing_inline_arrange`: do not build test data (`Type::new(...)`, struct literals) with
-  `let` inside a test body; make it a `#[fixture]`.
+  `let` inside a test body; make it a `#[fixture]`. An empty collection (`Vec::new()`) that the
+  test fills with results is not test data.
 - Tests which differ only in their input are one `#[rstest]` with `#[case]` arguments. *(review)*
 - Simulation tests run headless (`TimePlugin`/`MinimalPlugins`), see
   `crates/game-spin/src/simulation/advance_tests.rs`.
